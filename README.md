@@ -79,8 +79,7 @@ flowchart TD
     Router -->|"Smooth Play"| R4["ROUTE_PASSIVE<br/>(Preserve undisturbed flow)"]
 ```
 
-- **Live HUD Strategy Chip**: Surfaces real-time board status (`✦ TypeSafe AI`) right in the top bar.
-- **Tactical Inspector Modal**: Tap the chip to inspect live Board Entropy, Deadlock Risk, Model Confidence, and one-tap **Apply Recommended Route**.
+- **Clean Player-First HUD**: Runs silently under the hood to power the **Smart Hint (`💡`)** Action Blue ring and deadlock prevention without cluttering the game HUD.
 
 ---
 

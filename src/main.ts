@@ -66,10 +66,6 @@ class CakeSortApp {
   private tutorialBanner = document.getElementById('tutorial-banner')!;
   private toastLayer = document.getElementById('toast-layer')!;
 
-  private btnTypesafe = document.getElementById('btn-typesafe')!;
-  private typesafeStatusLabel = document.getElementById('typesafe-status-label')!;
-  private modalTypesafe = document.getElementById('modal-typesafe')!;
-
   private modalWin = document.getElementById('modal-win')!;
   private modalStuck = document.getElementById('modal-stuck')!;
   private modalBakery = document.getElementById('modal-bakery')!;
@@ -281,16 +277,6 @@ class CakeSortApp {
       this.startLevel(this.meta.currentLevel);
     });
 
-    // TypeSafe AI Modal Handlers
-    this.btnTypesafe.addEventListener('click', () => this.openTypeSafeModal());
-    document.getElementById('btn-close-typesafe')!.addEventListener('click', () => {
-      this.modalTypesafe.classList.add('hidden');
-    });
-    document.getElementById('btn-apply-typesafe-hint')!.addEventListener('click', () => {
-      this.modalTypesafe.classList.add('hidden');
-      this.applyTypeSafeRoute();
-    });
-
     // Expose programmatic test suite runner for YouTube Playables QA / certification
     (window as any).runYouTubePlayablesTest = async () => {
       console.log('%c[YouTube Playables SDK] Running Official Compliance Audit...', 'color: #0071e3; font-weight: bold;');
@@ -332,62 +318,6 @@ class CakeSortApp {
       idleSec,
       this.invalidTapsCount
     );
-
-    // Update Top HUD TypeSafe Chip
-    const evalResult = this.lastEvaluation;
-    if (evalResult.suggestedMove) {
-      this.typesafeStatusLabel.textContent = evalResult.routeHeadline;
-    } else if (evalResult.stuckProbability > 0.6) {
-      this.typesafeStatusLabel.textContent = 'Deadlock Alert';
-    } else {
-      this.typesafeStatusLabel.textContent = 'Optimal Rhythm';
-    }
-  }
-
-  private openTypeSafeModal() {
-    this.runTypeSafeEvaluation();
-    const res = this.lastEvaluation;
-    if (!res) return;
-
-    document.getElementById('typesafe-route-badge')!.textContent = res.recommendedRoute.toUpperCase().replace('_', ' ');
-    document.getElementById('typesafe-route-heading')!.textContent = res.routeHeadline;
-    document.getElementById('typesafe-route-desc')!.textContent = res.strategicAdvice;
-
-    document.getElementById('metric-entropy')!.textContent = res.boardEntropy.toFixed(2);
-    document.getElementById('metric-stuck')!.textContent = `${Math.round(res.stuckProbability * 100)}%`;
-    document.getElementById('metric-confidence')!.textContent = `${Math.round(res.confidence * 100)}%`;
-    document.getElementById('metric-flow')!.textContent = res.flowState.toUpperCase();
-
-    const list = document.getElementById('typesafe-judgments-list')!;
-    list.innerHTML = '';
-    res.judgments.forEach((j) => {
-      const item = document.createElement('div');
-      item.className = 'judgment-item';
-      item.innerHTML = `
-        <div>
-          <b>${j.label}</b>
-          <div style="font-size:10px;color:var(--apple-muted);">${j.rationale}</div>
-        </div>
-        <div style="font-weight:700;color:var(--apple-blue);">${Math.round(j.probability * 100)}%</div>
-      `;
-      list.appendChild(item);
-    });
-
-    this.modalTypesafe.classList.remove('hidden');
-  }
-
-  private applyTypeSafeRoute() {
-    if (!this.lastEvaluation || !this.lastEvaluation.suggestedMove) {
-      this.showToast('No active transfer route needed!');
-      return;
-    }
-    const move = this.lastEvaluation.suggestedMove;
-    this.hintPair = { fromId: move.fromId, toId: move.toId };
-    this.selectedPlateId = move.fromId;
-    const validTargets = getValidTargetIds(this.plates, move.fromId);
-    this.scene3d.setSelection(move.fromId, validTargets, this.hintPair);
-    sound.selectPlate();
-    this.showToast(`TypeSafe Route: Plate #${move.fromId} ➜ Plate #${move.toId}`);
   }
 
   private handlePlateTap(plateId: number) {
