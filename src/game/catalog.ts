@@ -309,7 +309,7 @@ export const BOOSTER_INFO: Record<
   },
   shuffle: {
     name: 'Whisk',
-    icon: '🪄',
+    icon: '🌀',
     cost: 70,
     desc: 'Smartly tidy and regroup tricky slices.',
   },

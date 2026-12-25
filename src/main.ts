@@ -425,7 +425,7 @@ class CakeSortApp {
         ytPlayables.sendScore(this.meta.totalCakesBaked).catch(() => {});
 
         const comboTag = this.comboCount > 1 ? ` • Combo x${this.comboCount}!` : '';
-        this.showToast(`${flavorSpec.shortName} Cake Baked! +${earned} 🪙${comboTag}`, true);
+        this.showToast(`${flavorSpec.shortName} Cake Baked! +${earned} Coins${comboTag}`, true);
 
         this.scene3d.syncBoard(this.plates, false);
         this.updateLevelUI();
@@ -530,7 +530,7 @@ class CakeSortApp {
     } else if (this.meta.coins >= info.cost) {
       this.meta.coins -= info.cost;
     } else {
-      this.showToast(`Need ${info.cost} 🪙 for ${info.name}!`);
+      this.showToast(`Need ${info.cost} Coins for ${info.name}!`);
       sound.invalidTap();
       return;
     }
@@ -556,7 +556,7 @@ class CakeSortApp {
       this.plates = applyWhiskShuffle(this.plates);
       this.scene3d.syncBoard(this.plates, true);
       this.scene3d.setSelection(null, [], null);
-      this.showToast('Whisked into tidy groups! 🪄');
+      this.showToast('Whisked into tidy groups! 🌀');
     } else if (type === 'autoBake') {
       this.performAutoCake();
     }
@@ -665,7 +665,7 @@ class CakeSortApp {
         badge.classList.remove('coin-cost');
         btn.classList.remove('disabled');
       } else {
-        badge.textContent = `${cost}🪙`;
+        badge.textContent = `${cost}c`;
         badge.classList.add('coin-cost');
         btn.classList.toggle('disabled', this.meta.coins < cost);
       }
@@ -747,7 +747,7 @@ class CakeSortApp {
         btn.textContent = `🔒 Rank ${item.unlockBakeryLevel}`;
       } else if (!owned) {
         btn.classList.add('btn-buy');
-        btn.textContent = `Buy • ${item.cost} 🪙`;
+        btn.textContent = `Buy • ${item.cost} Coins`;
         btn.addEventListener('click', () => this.buyOrToggleDecor(item));
       } else if (category === 'prop') {
         btn.classList.add(isEquipped ? 'btn-equipped' : 'btn-equip');
@@ -778,7 +778,7 @@ class CakeSortApp {
     const owned = this.meta.ownedDecor.includes(item.id);
     if (!owned) {
       if (this.meta.coins < item.cost) {
-        this.showToast(`Need ${item.cost} 🪙 — bake more cakes!`);
+        this.showToast(`Need ${item.cost} Coins — bake more cakes!`);
         sound.invalidTap();
         return;
       }
@@ -835,7 +835,7 @@ class CakeSortApp {
         <div class="decor-name">${spec.name}</div>
         <div class="decor-desc">${spec.description}</div>
         <div style="font-size:11px;font-weight:700;color:var(--apple-blue);">
-          ${unlocked ? `Baked: ${baked} cakes • ${spec.sellCoins}🪙` : `🔒 Unlocks at Level ${spec.unlockLevel}`}
+          ${unlocked ? `Baked: ${baked} cakes • ${spec.sellCoins} Coins` : `🔒 Unlocks at Level ${spec.unlockLevel}`}
         </div>
       `;
       grid.appendChild(card);
@@ -867,7 +867,7 @@ class CakeSortApp {
         this.meta.boosters.shuffle += 1;
         saveMeta(this.meta);
         sound.coinClink();
-        this.showToast('+75 🪙 & +1 Whisk claimed!', true);
+        this.showToast('+75 Coins & +1 Whisk claimed!', true);
         this.updateMetaUI();
         this.renderBakeryDrawer();
       });
@@ -899,7 +899,7 @@ class CakeSortApp {
         this.meta.boosters.shuffle += 1;
         saveMeta(this.meta);
         sound.coinClink();
-        this.showToast('+100 🪙 & +1 Whisk received!', true);
+        this.showToast('+100 Coins & +1 Whisk received!', true);
         this.updateMetaUI();
         this.renderBakeryDrawer();
       } else {
@@ -928,10 +928,10 @@ class CakeSortApp {
       `;
       const btn = document.createElement('button');
       btn.className = 'decor-btn btn-buy';
-      btn.textContent = `Buy 1 • ${info.cost} 🪙`;
+      btn.textContent = `Buy 1 • ${info.cost} Coins`;
       btn.addEventListener('click', () => {
         if (this.meta.coins < info.cost) {
-          this.showToast(`Need ${info.cost} 🪙!`);
+          this.showToast(`Need ${info.cost} Coins!`);
           sound.invalidTap();
           return;
         }

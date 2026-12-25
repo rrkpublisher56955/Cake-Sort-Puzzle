@@ -258,6 +258,18 @@ body,
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: var(--press-transition);
+  white-space: nowrap;
+}
+
+.coin-glyph {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #fff1a6 0%, #ffc63f 55%, #d69312 100%);
+  border: 1.5px solid #c9860d;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.14);
 }
 
 .coin-pill:active {

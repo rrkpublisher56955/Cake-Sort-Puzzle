@@ -11,8 +11,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="theme-color" content="#fcf6f0" />
-    <meta name="description" content="Cake Sort Puzzle 3D — Ultra-aesthetic Apple HIG & YouTube Playables certified 3D patisserie sorting game powered by TypeSafe AI System One." />
-    <title>Cake Sort Puzzle 3D — Patisserie Studio</title>
+    <meta name="description" content="Cake Sort Puzzle 3D — 3D patisserie match-6 sorting game for YouTube Playables and mobile/desktop web." />
+    <title>Cake Sort Puzzle 3D</title>
   </head>
   <body>
     <div id="app">
@@ -47,7 +47,7 @@
 
           <div class="hud-actions">
             <div class="coin-pill" id="btn-coin-shop" title="Bakery Coins">
-              <span class="coin-glyph">🪙</span>
+              <span class="coin-glyph" aria-hidden="true"></span>
               <span id="hud-coins">160</span>
             </div>
             <div class="icon-btn-group">
@@ -82,7 +82,7 @@
             <span class="b-badge" id="badge-extraPlate">2</span>
           </button>
           <button class="booster-btn" data-booster="shuffle" id="boost-shuffle" title="Whisk & Redistribute">
-            <span class="b-icon">🪄</span>
+            <span class="b-icon">🌀</span>
             <span class="b-label">Whisk</span>
             <span class="b-badge" id="badge-shuffle">2</span>
           </button>
@@ -91,9 +91,9 @@
             <span class="b-label">Auto-Cake</span>
             <span class="b-badge" id="badge-autoBake">1</span>
           </button>
-          <button class="booster-btn decor-shortcut" id="btn-open-decor" title="Patisserie Studio Decor">
+          <button class="booster-btn decor-shortcut" id="btn-open-decor" title="Bakery Shop & Decor">
             <span class="b-icon">🎨</span>
-            <span class="b-label">Studio</span>
+            <span class="b-label">Bakery</span>
             <span class="b-badge shop-tag">DECOR</span>
           </button>
         </div>
@@ -107,7 +107,7 @@
           <h2 id="win-heading">Delicious Work!</h2>
           <p id="win-subtitle" class="modal-sub">All cakes baked & served fresh.</p>
           <div class="reward-row">
-            <div class="reward-chip"><span>🪙</span> +<b id="win-coins">60</b> Coins</div>
+            <div class="reward-chip"><span class="coin-glyph" aria-hidden="true"></span> +<b id="win-coins">60</b> Coins</div>
             <div class="reward-chip"><span>⭐</span> +<b id="win-stars">1</b> Stars</div>
           </div>
           <div id="unlock-callout" class="unlock-callout hidden"></div>
@@ -126,7 +126,7 @@
           <p class="modal-sub">No matching moves left on the table. Use a booster or try fresh!</p>
           <div class="stuck-actions">
             <button id="btn-stuck-plate" class="btn-primary">🍽️ Add +Plate</button>
-            <button id="btn-stuck-whisk" class="btn-secondary">🪄 Use Whisk</button>
+            <button id="btn-stuck-whisk" class="btn-secondary">🌀 Use Whisk</button>
             <button id="btn-stuck-ad" class="btn-secondary">🎬 Watch Ad • Free Whisk</button>
             <button id="btn-stuck-undo" class="btn-secondary">↩️ Undo Move</button>
             <button id="btn-stuck-retry" class="btn-ghost">🔄 Restart Level</button>
@@ -149,7 +149,7 @@
               </div>
             </div>
             <div class="drawer-right">
-              <div class="coin-pill small"><span>🪙</span><span id="drawer-coins">160</span></div>
+              <div class="coin-pill small"><span class="coin-glyph" aria-hidden="true"></span><span id="drawer-coins">160</span></div>
               <button id="btn-close-bakery" class="close-btn" aria-label="Close">✕</button>
             </div>
           </div>

@@ -1,11 +1,11 @@
 <div align="center">
 
-# 🧁 Cake Sort Puzzle 3D — Patisserie Studio
-### *Hyper-Casual 3D Match-6 Cake Sorter • Apple Human Interface Design • TypeSafe AI System One • Official YouTube Playables SDK*
+# 🧁 Cake Sort Puzzle 3D
+### *3D Match-6 Patisserie Sorting Game • Apple Human Interface Design • Official YouTube Playables SDK (`ytgame` v1)*
 
 <p>
   <a href="https://rrkpublisher56955.github.io/Cake-Sort-Puzzle/">
-    <img src="https://img.shields.io/badge/▶%20Play_Live_Demo-GitHub_Pages-0071e3?style=for-the-badge" alt="Play Live on GitHub Pages" />
+    <img src="https://img.shields.io/badge/▶%20Play_Game-Live_Build-0071e3?style=for-the-badge" alt="Play Cake Sort Puzzle 3D" />
   </a>
   <img src="https://img.shields.io/badge/YouTube_Playables_SDK-ytgame_v1-ff0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube Playables SDK v1" />
   <img src="https://img.shields.io/badge/TypeSafe_AI-System_One_Routing-af52de?style=for-the-badge&logo=openai&logoColor=white" alt="TypeSafe AI System One" />
@@ -139,7 +139,7 @@ Cake Sort Puzzle 3D integrates the **official YouTube Playables Web SDK (`v1`)**
 - **Countertops**: French Warm Oak, Carrara Italian Marble, Milano Terrazzo, Midnight Slate.
 - **Ceramic Plates**: Pure Porcelain White, Royal Gold Gilding, Celadon Mint, Rose Quartz.
 - **3D Countertop Props**: Macaron Tower, Vintage Copper Teapot, Pastel Tulips, Golden Chef Trophy, Ambient Fairy Lights.
-- **Boosters**: `↩️ Undo`, `🍽️ +Plate`, `🪄 Whisk`, `✨ Auto-Cake`, `💡 Smart Hint`.
+- **Boosters**: `↩️ Undo`, `🍽️ +Plate`, `🌀 Whisk`, `✨ Auto-Cake`, `💡 Smart Hint`.
 
 ---
 
