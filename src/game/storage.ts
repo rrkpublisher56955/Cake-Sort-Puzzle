@@ -32,10 +32,9 @@ export function createInitialMeta(): BakeryMetaState {
   };
 }
 
-export function loadMeta(): BakeryMetaState {
+export function parseMeta(raw: string | null): BakeryMetaState {
+  if (!raw) return createInitialMeta();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialMeta();
     const parsed = JSON.parse(raw) as Partial<BakeryMetaState>;
     const base = createInitialMeta();
     return {
@@ -51,12 +50,30 @@ export function loadMeta(): BakeryMetaState {
   }
 }
 
-export function saveMeta(meta: BakeryMetaState): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(meta));
-    // Also sync to YouTube Playables Cloud Save asynchronously
-    ytPlayables.saveCloudData(meta).catch(() => {});
-  } catch {
-    // Ignore storage quota errors
+export function loadMeta(): BakeryMetaState {
+  if (ytPlayables.isInPlayablesEnv) {
+    return createInitialMeta();
   }
+  try {
+    return parseMeta(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return createInitialMeta();
+  }
+}
+
+/**
+ * Loads cloud save via ytgame.game.loadData() in YouTube Playables environment,
+ * falling back cleanly to localStorage in local browsers.
+ */
+export async function loadMetaAsync(): Promise<BakeryMetaState> {
+  try {
+    const raw = await ytPlayables.loadCloudData();
+    return parseMeta(raw);
+  } catch {
+    return loadMeta();
+  }
+}
+
+export function saveMeta(meta: BakeryMetaState): void {
+  ytPlayables.saveCloudData(meta).catch(() => {});
 }

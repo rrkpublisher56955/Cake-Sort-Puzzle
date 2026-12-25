@@ -20,20 +20,22 @@ if (!fs.existsSync(distDir)) {
 fs.copyFileSync(path.resolve(distDir, 'index.html'), path.resolve(rootDir, 'index.html'));
 console.log('✓ Copied dist/index.html -> root index.html');
 
-// 2. Ensure root assets directory exists and copy dist/assets/* into it
-if (!fs.existsSync(assetsDir)) {
-  fs.mkdirSync(assetsDir, { recursive: true });
+// 2. Replace root assets/ cleanly so stale hashed bundles do not accumulate
+if (fs.existsSync(assetsDir)) {
+  fs.rmSync(assetsDir, { recursive: true, force: true });
 }
+fs.mkdirSync(assetsDir, { recursive: true });
 const distAssets = fs.readdirSync(path.resolve(distDir, 'assets'));
 for (const file of distAssets) {
   fs.copyFileSync(path.resolve(distDir, 'assets', file), path.resolve(assetsDir, file));
 }
 console.log(`✓ Copied ${distAssets.length} asset(s) -> root assets/`);
 
-// 3. Ensure docs/ directory exists and copy all dist/* into docs/ (for GitHub Pages /docs folder deployment option)
-if (!fs.existsSync(docsDir)) {
-  fs.mkdirSync(docsDir, { recursive: true });
+// 3. Replace docs/ cleanly for GitHub Pages /docs folder deployment option
+if (fs.existsSync(docsDir)) {
+  fs.rmSync(docsDir, { recursive: true, force: true });
 }
+fs.mkdirSync(docsDir, { recursive: true });
 fs.cpSync(distDir, docsDir, { recursive: true });
 console.log('✓ Synchronized dist/ -> docs/ for GitHub Pages /docs option');
 

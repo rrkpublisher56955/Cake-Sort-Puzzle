@@ -19,7 +19,7 @@ import {
   isPlateCompleted,
 } from './game/puzzle';
 import { CakeScene3D } from './game/scene3d';
-import { loadMeta, saveMeta } from './game/storage';
+import { loadMeta, loadMetaAsync, saveMeta } from './game/storage';
 import {
   BakeryMetaState,
   BoosterType,
@@ -74,6 +74,9 @@ class CakeSortApp {
   private modalStuck = document.getElementById('modal-stuck')!;
   private modalBakery = document.getElementById('modal-bakery')!;
   private drawerContent = document.getElementById('drawer-content')!;
+  private isAdPlaying = false;
+  private firstFrameCompleted = false;
+  private cloudLoadCompleted = false;
 
   constructor() {
     this.meta = loadMeta();
@@ -92,14 +95,27 @@ class CakeSortApp {
     ytPlayables.onPause(() => {
       saveMeta(this.meta);
       sound.pauseAll();
+      this.scene3d.setPaused(true);
     });
 
     ytPlayables.onResume(() => {
-      sound.resumeAll();
+      if (!this.isAdPlaying) {
+        sound.resumeAll();
+        this.scene3d.setPaused(false);
+      }
     });
 
+    ytPlayables.fetchLanguage().catch(() => {});
+
     const wrap = document.getElementById('canvas-wrap')!;
-    this.scene3d = new CakeScene3D(wrap, (plateId) => this.handlePlateTap(plateId));
+    this.scene3d = new CakeScene3D(
+      wrap,
+      (plateId) => this.handlePlateTap(plateId),
+      () => {
+        this.firstFrameCompleted = true;
+        this.tryEmitGameReady();
+      }
+    );
     this.scene3d.applyDecorTheme(
       this.meta.equippedCounter,
       this.meta.equippedPlate,
@@ -109,10 +125,67 @@ class CakeSortApp {
     this.bindUI();
     this.startLevel(this.meta.currentLevel);
     this.updateMetaUI();
-
-    // Signal gameReady() to YouTube Playables SDK
-    ytPlayables.emitGameReady();
+    void this.bootstrapCloudAndReady();
   }
+
+  private async bootstrapCloudAndReady() {
+    try {
+      const cloudMeta = await Promise.race([
+        loadMetaAsync(),
+        new Promise<BakeryMetaState>((resolve) => setTimeout(() => resolve(this.meta), 1500)),
+      ]);
+      const cloudAdvanced =
+        cloudMeta.currentLevel !== this.meta.currentLevel ||
+        cloudMeta.totalCakesBaked !== this.meta.totalCakesBaked ||
+        cloudMeta.coins !== this.meta.coins ||
+        cloudMeta.stars !== this.meta.stars ||
+        cloudMeta.ownedDecor.length !== this.meta.ownedDecor.length;
+
+      if (cloudAdvanced) {
+        const ytAudio = ytPlayables.isAudioEnabled();
+        this.meta = {
+          ...cloudMeta,
+          soundEnabled: cloudMeta.soundEnabled && ytAudio,
+        };
+        sound.enabled = this.meta.soundEnabled;
+        const soundBtn = document.getElementById('btn-sound');
+        if (soundBtn) soundBtn.textContent = this.meta.soundEnabled ? '🔊' : '🔇';
+
+        this.scene3d.applyDecorTheme(
+          this.meta.equippedCounter,
+          this.meta.equippedPlate,
+          this.meta.activeProps
+        );
+        this.startLevel(this.meta.currentLevel);
+        this.updateMetaUI();
+      }
+    } catch {
+      // Keep local state on transient SDK error
+    } finally {
+      this.cloudLoadCompleted = true;
+      this.tryEmitGameReady();
+    }
+  }
+
+  private tryEmitGameReady() {
+    if (this.firstFrameCompleted && this.cloudLoadCompleted) {
+      // Strictly called after firstFrameReady() and once board & cloud data are mounted
+      ytPlayables.emitGameReady();
+    }
+  }
+
+  private suspendForAd = () => {
+    this.isAdPlaying = true;
+    sound.pauseAll();
+    this.scene3d.setPaused(true);
+  };
+
+  private resumeAfterAd = () => {
+    this.isAdPlaying = false;
+    sound.enabled = this.meta.soundEnabled && ytPlayables.isAudioEnabled();
+    sound.resumeAll();
+    this.scene3d.setPaused(false);
+  };
 
   private bindUI() {
     document.getElementById('btn-hint')!.addEventListener('click', () => this.showHint());
@@ -161,13 +234,15 @@ class CakeSortApp {
       });
     });
 
-    // Win modal buttons
-    document.getElementById('btn-next-level')!.addEventListener('click', () => {
+    // Win modal buttons (natural level transition breakpoint for interstitial ad)
+    document.getElementById('btn-next-level')!.addEventListener('click', async () => {
       this.modalWin.classList.add('hidden');
+      await ytPlayables.requestInterstitialAd(this.suspendForAd, this.resumeAfterAd);
       this.startLevel(this.meta.currentLevel);
     });
-    document.getElementById('btn-win-decor')!.addEventListener('click', () => {
+    document.getElementById('btn-win-decor')!.addEventListener('click', async () => {
       this.modalWin.classList.add('hidden');
+      await ytPlayables.requestInterstitialAd(this.suspendForAd, this.resumeAfterAd);
       this.startLevel(this.meta.currentLevel);
       this.openBakeryDrawer();
     });
@@ -181,12 +256,28 @@ class CakeSortApp {
       this.modalStuck.classList.add('hidden');
       this.useBooster('shuffle');
     });
+    document.getElementById('btn-stuck-ad')?.addEventListener('click', async () => {
+      const earned = await ytPlayables.requestRewardedAd(
+        'stuck-free-whisk-reward',
+        this.suspendForAd,
+        this.resumeAfterAd
+      );
+      if (earned) {
+        this.modalStuck.classList.add('hidden');
+        this.meta.boosters.shuffle += 1;
+        saveMeta(this.meta);
+        this.useBooster('shuffle');
+      } else {
+        this.showToast('Watch the full ad to earn a free Whisk!');
+      }
+    });
     document.getElementById('btn-stuck-undo')!.addEventListener('click', () => {
       this.modalStuck.classList.add('hidden');
       this.useBooster('undo');
     });
-    document.getElementById('btn-stuck-retry')!.addEventListener('click', () => {
+    document.getElementById('btn-stuck-retry')!.addEventListener('click', async () => {
       this.modalStuck.classList.add('hidden');
+      await ytPlayables.requestInterstitialAd(this.suspendForAd, this.resumeAfterAd);
       this.startLevel(this.meta.currentLevel);
     });
 
@@ -448,9 +539,8 @@ class CakeSortApp {
     saveMeta(this.meta);
     this.updateMetaUI();
 
-    // YouTube Playables score reporting & natural break interstitial ad
+    // YouTube Playables score reporting at level win
     ytPlayables.sendScore(this.meta.totalCakesBaked).catch(() => {});
-    ytPlayables.requestInterstitialAd().catch(() => {});
 
     document.getElementById('win-heading')!.textContent =
       level % 5 === 0 ? 'Chef’s Special Served!' : 'Delicious Work!';
@@ -543,10 +633,6 @@ class CakeSortApp {
 
     saveMeta(this.meta);
     this.updateMetaUI();
-
-    // YouTube Playables score reporting & natural break interstitial ad
-    ytPlayables.sendScore(this.meta.totalCakesBaked).catch(() => {});
-    ytPlayables.requestInterstitialAd().catch(() => {});
     this.updateBoosterUI();
     this.runTypeSafeEvaluation();
   }
@@ -873,7 +959,11 @@ class CakeSortApp {
     watchBtn.style.cssText = 'flex:0 0 auto;padding:8px 16px;font-size:12px;background:var(--apple-purple);';
     watchBtn.textContent = 'Watch Ad';
     watchBtn.addEventListener('click', async () => {
-      const earned = await ytPlayables.requestRewardedAd('patisserie-bonus-100-coins');
+      const earned = await ytPlayables.requestRewardedAd(
+        'patisserie-bonus-100-coins',
+        this.suspendForAd,
+        this.resumeAfterAd
+      );
       if (earned) {
         this.meta.coins += 100;
         this.meta.boosters.shuffle += 1;

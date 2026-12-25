@@ -89,6 +89,8 @@ export class CakeScene3D {
   private cameraParallax = new THREE.Vector2(0, 0);
   private baseCameraPos = new THREE.Vector3(0, 7.2, 7.8);
   private firstFrameFired = false;
+  private isPaused = false;
+  private onFirstFrameRendered?: () => void;
 
   private clock = new THREE.Clock();
   private rafId = 0;
@@ -98,9 +100,14 @@ export class CakeScene3D {
   private confettiGeo = new THREE.BoxGeometry(0.085, 0.085, 0.02);
   private ringGeo = new THREE.TorusGeometry(0.99, 0.045, 12, 64);
 
-  constructor(container: HTMLElement, onPlateTap: (plateId: number) => void) {
+  constructor(
+    container: HTMLElement,
+    onPlateTap: (plateId: number) => void,
+    onFirstFrameRendered?: () => void
+  ) {
     this.container = container;
     this.onPlateTap = onPlateTap;
+    this.onFirstFrameRendered = onFirstFrameRendered;
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#fcf6f0');
@@ -538,14 +545,43 @@ export class CakeScene3D {
   }
 
   public get busy(): boolean {
-    return this.isBusyAnimating || this.flyingAnims.length > 0 || this.mergeAnims.length > 0;
+    return (
+      this.isPaused ||
+      this.isBusyAnimating ||
+      this.flyingAnims.length > 0 ||
+      this.mergeAnims.length > 0
+    );
+  }
+
+  public setPaused(paused: boolean) {
+    this.isPaused = paused;
+    if (paused) {
+      this.clock.stop();
+    } else {
+      this.clock.start();
+      this.clock.getDelta(); // Discard accumulated pause duration
+    }
   }
 
   private bindEvents() {
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('pointermove', this.handlePointerMove);
     this.renderer.domElement.addEventListener('pointerdown', this.handlePointerDown);
+    this.renderer.domElement.addEventListener('webglcontextlost', this.handleContextLost);
+    this.renderer.domElement.addEventListener('webglcontextrestored', this.handleContextRestored);
   }
+
+  private handleContextLost = (e: Event) => {
+    e.preventDefault();
+    ytPlayables.logWarning();
+  };
+
+  private handleContextRestored = () => {
+    this.renderer.setSize(
+      this.container.clientWidth || window.innerWidth,
+      this.container.clientHeight || window.innerHeight
+    );
+  };
 
   private handlePointerMove = (e: PointerEvent) => {
     const w = window.innerWidth;
@@ -584,14 +620,9 @@ export class CakeScene3D {
 
   private animate = () => {
     this.rafId = requestAnimationFrame(this.animate);
+    if (this.isPaused) return;
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.elapsedTime;
-
-    // Emit firstFrameReady signal to YouTube Playables SDK
-    if (!this.firstFrameFired) {
-      this.firstFrameFired = true;
-      ytPlayables.emitFirstFrameReady();
-    }
 
     // 1. Apple-style Parallax Camera Float
     this.cameraParallax.x = THREE.MathUtils.lerp(this.cameraParallax.x, this.pointerNorm.x * 0.45, 0.06);
@@ -780,6 +811,13 @@ export class CakeScene3D {
     }
 
     this.renderer.render(this.scene, this.camera);
+
+    // Emit firstFrameReady ONLY after the first WebGL frame has rendered (before gameReady)
+    if (!this.firstFrameFired) {
+      this.firstFrameFired = true;
+      ytPlayables.emitFirstFrameReady();
+      this.onFirstFrameRendered?.();
+    }
   };
 
   public dispose() {
@@ -787,6 +825,8 @@ export class CakeScene3D {
     window.removeEventListener('resize', this.handleResize);
     window.removeEventListener('pointermove', this.handlePointerMove);
     this.renderer.domElement.removeEventListener('pointerdown', this.handlePointerDown);
+    this.renderer.domElement.removeEventListener('webglcontextlost', this.handleContextLost);
+    this.renderer.domElement.removeEventListener('webglcontextrestored', this.handleContextRestored);
     this.renderer.dispose();
   }
 }
