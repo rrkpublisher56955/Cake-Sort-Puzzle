@@ -1,4 +1,6 @@
 node_modules/
 dist/
+dist-yt-playable/
+.tmp-test-build/
 .DS_Store
 *.local
