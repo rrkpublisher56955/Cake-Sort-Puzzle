@@ -86,9 +86,10 @@ body,
   max-width: 1180px;
   margin: 0 auto;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 10px;
 }
 
 .hud-row > * {
@@ -143,12 +144,14 @@ body,
   font-weight: 600;
   letter-spacing: -0.012em;
   color: var(--apple-ink);
+  white-space: nowrap;
 }
 
 .pill-sub {
   font-size: 11px;
   font-weight: 500;
   color: var(--apple-muted);
+  white-space: nowrap;
 }
 
 .notify-dot {
@@ -239,6 +242,7 @@ body,
   background: rgba(0, 113, 227, 0.1);
   color: var(--apple-blue);
   border-radius: 6px;
+  white-space: nowrap;
 }
 
 .level-title {
@@ -246,6 +250,7 @@ body,
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--apple-ink);
+  white-space: nowrap;
 }
 
 .order-progress-wrap {
@@ -922,7 +927,7 @@ body,
 /* Floating Toasts */
 .toast-layer {
   position: fixed;
-  top: max(80px, calc(var(--safe-top) + 68px));
+  top: max(108px, calc(var(--safe-top) + 86px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 40;
@@ -952,10 +957,10 @@ body,
 }
 
 .tutorial-banner {
-  position: absolute;
-  top: max(88px, calc(var(--safe-top) + 72px));
-  left: 50%;
-  transform: translateX(-50%);
+  position: relative;
+  margin: 10px auto 0;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
   z-index: 15;
   background: var(--material-bg);
   backdrop-filter: blur(24px) saturate(180%);
@@ -974,8 +979,8 @@ body,
 }
 
 @keyframes tut-float {
-  0%, 100% { transform: translateX(-50%) translateY(0); }
-  50% { transform: translateX(-50%) translateY(-4px); }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 
 /* Responsive Viewport Simulation for YouTube Playables testing */
